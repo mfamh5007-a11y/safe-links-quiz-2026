@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تحدي لا تضغطين</title>
+<style>
+:root{--wine:#6e1839;--pink:#f5c6d7;--rose:#fff1f6;--ink:#321421;--muted:#795969}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff7fa,#f7dce7);font-family:Tahoma,Arial,sans-serif;color:var(--ink);padding:18px}
+main{max-width:760px;margin:22px auto;background:#fff;border:2px solid #f0c1d2;border-radius:24px;padding:24px;box-shadow:0 12px 35px #6e18391a}
+header{text-align:center;background:var(--wine);color:white;border-radius:18px;padding:22px}
+h1{margin:0 0 8px;font-size:30px}header p{margin:0;color:#ffe8f0}
+.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}.tabs button,.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--pink);color:var(--wine);font-weight:bold;cursor:pointer}.tabs button.active,.btn.primary{background:var(--wine);color:white}
+.panel{background:var(--rose);border:1px solid #f1c8d7;border-radius:18px;padding:18px;margin-top:14px}
+h2{font-size:21px;margin:0 0 12px;color:var(--wine)}
+input{width:100%;padding:15px;border:2px solid #e5a9bf;border-radius:12px;font-size:16px;direction:ltr;text-align:left;margin:8px 0}
+small,.hint{color:var(--muted);line-height:1.8}
+.result{margin-top:12px;padding:14px;border-radius:12px;display:none;line-height:1.8}
+.good{background:#e8f7ee;border:1px solid #91cba6}.bad{background:#fff0ed;border:1px solid #e9aaa0}.warn{background:#fff8df;border:1px solid #ead18a}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.choice button{padding:14px;border:2px solid #e6b4c6;background:white;border-radius:14px;font-size:17px;font-weight:bold;cursor:pointer}
+.choice button:hover{border-color:var(--wine);background:#fff4f8}
+.progress{height:9px;background:#f3dce5;border-radius:10px;overflow:hidden;margin:14px 0}.bar{height:100%;width:0;background:var(--wine);transition:.2s}
+.hidden{display:none}.score{font-size:22px;font-weight:bold;color:var(--wine)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+@media(max-width:520px){main{padding:14px}h1{font-size:25px}.choice{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header><h1>لا تضغطين!</h1><p>تحدّي كشف الروابط والرسائل المشبوهة</p></header>
+<div class="tabs"><button onclick="showTab('check',this)">افحصي رابطًا</button><button class="active" onclick="showTab('quiz',this)">التحدّي الصعب</button></div>
+<section id="check" class="panel hidden">
+<h2>🔎 هل هذا الرابط آمن أم مشبوه؟</h2>
+<p>الصقي الرابط هنا، وسنبحث عن علامات تحذيرية واضحة. لا تفتحي الرابط أثناء التجربة.</p>
+<input id="url" type="text" placeholder="مثال: https://example.com" autocomplete="off">
+<button class="btn primary" onclick="checkUrl()">حلّلي الرابط</button>
+<div id="urlResult" class="result"></div>
+<p class="hint">تنبيه: هذا فحص تعليمي مبدئي، وليس ضمانًا لسلامة الموقع. لا تدخلي كلمات مرور أو رموز تحقق أو بيانات شخصية في روابط غير موثوقة.</p>
+</section>
+<section id="quiz" class="panel">
+<h2>🧠 تحدّي المحقّقات الرقميات</h2>
+<p>اقرئي الموقف جيدًا، ثم اختاري القرار الأفضل. بعض المواقف فيها تفاصيل خادعة!</p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div id="question"></div><div class="choice" id="choices"></div><div id="feedback" class="result"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span id="counter" class="hint"></span><button class="btn primary" id="next" onclick="nextQ()" disabled>السؤال التالي</button></div>
+<div id="final" class="hidden"><p class="score" id="score"></p><button class="btn" onclick="restart()">إعادة التحدّي</button></div>
+</section>
+<footer>نشاط توعوي مدرسي — لا تضغطين قبل أن تتحققين</footer>
+</main>
+<script>
+const questions=[
+{q:"وصلتك رسالة باسم شركة الشحن: «طردك متوقف، ادفعي ريالًا واحدًا لتحديث العنوان». تنتظرين فعلًا طردًا، لكن الرابط مختصر والمرسل رقم جوال.",a:["أدفع لأنني أنتظر طردًا","لا أضغط؛ أفتح تطبيق شركة الشحن الرسمي وأتحقق"],c:1,e:"صحيح! انتظارك لطرد لا يثبت أن الرسالة حقيقية. الرابط المختصر والمرسل غير المعروف علامتا تحذير؛ تحققي من التطبيق الرسمي."},
+{q:"وصلك بريد يبدو من المدرسة، واسم المرسل صحيح، لكن عنوان البريد ينتهي بنطاق غريب ويطلب كلمة مرورك لتأكيد الحساب.",a:["أرسل كلمة المرور لأن الاسم صحيح","لا أرسلها وأتواصل مع المدرسة من قناة معروفة"],c:1,e:"أحسنتِ! يمكن تقليد اسم المرسل. افحصي عنوان البريد كاملًا، ولا تشاركي كلمة المرور عبر رسالة."},
+{q:"صديقتك أرسلت لك: «شوفي صورتك 😂» مع رابط. أسلوبها معتاد، لكنها تقول لاحقًا إنها لم ترسل شيئًا.",a:["أفتح الرابط لأن المرسل صديقتي","أتوقف وأتواصل معها بطريقة ثانية"],c:1,e:"صحيح! قد يُستخدم حساب شخص تعرفينه دون علمه. أكّدي منها عبر اتصال أو محادثة جديدة."},
+{q:"ظهر إعلان في موقع معروف يقول إن هاتفك مصاب ويجب تثبيت تطبيق فورًا. هل شهرة الموقع تجعل الإعلان موثوقًا؟",a:["نعم، الموقع معروف","لا؛ أغلق الإعلان وأستخدم متجر التطبيقات الرسمي عند الحاجة"],c:1,e:"ممتاز! قد تظهر إعلانات مضللة حتى في مواقع معروفة. لا تثبتي تطبيقًا بسبب نافذة تخويف."},
+{q:"الرابط يبدأ بـ https وفيه علامة القفل، لكن اسم الموقع مكتوب بطريقة قريبة من اسم متجر مشهور مع حرف زائد.",a:["آمن لأن فيه قفلًا وhttps","مشبوه؛ أفحص اسم النطاق حرفًا حرفًا وأدخل للمتجر من تطبيقه الرسمي"],c:1,e:"إجابة ذكية! HTTPS يشفر الاتصال لكنه لا يثبت أن الموقع أصلي. اسم النطاق مهم جدًا."},
+{q:"رسالة عاجلة تطلب رمز التحقق الذي وصلك «لإلغاء عملية لم تقومي بها». ما التصرف الأفضل؟",a:["أرسل الرمز لإيقاف العملية","لا أشارك الرمز، وأدخل إلى حسابي من التطبيق الرسمي وأراجع الأمان"],c:1,e:"صحيح! رمز التحقق سري، ومشاركته قد تسمح لشخص آخر بالدخول إلى حسابك."}
+];
+let idx=0,score=0,answered=false;
+function showTab(id,b){document.getElementById('check').classList.toggle('hidden',id!=='check');document.getElementById('quiz').classList.toggle('hidden',id!=='quiz');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function checkUrl(){let v=document.getElementById('url').value.trim(),r=document.getElementById('urlResult');r.style.display='block';r.className='result warn';
+if(!v){r.textContent='اكتبي رابطًا أولًا.';return}
+let s=v.toLowerCase(),flags=[];
+try{let u=new URL(s.includes('://')?s:'https://'+s);if(u.protocol!=='https:')flags.push('لا يستخدم HTTPS.');if(u.hostname.startsWith('xn--'))flags.push('اسم النطاق مكتوب بصيغة قد تخفي حروفًا متشابهة.');if(u.hostname.includes('@')||v.includes('@'))flags.push('يحتوي على علامة @ قد تُستخدم لإرباك قراءة الرابط.');if(u.hostname.split('.').length>4)flags.push('يحتوي على نطاقات فرعية كثيرة.');if(/login|verify|gift|prize|secure|account|password|update/i.test(u.href))flags.push('يحتوي على كلمات شائعة في رسائل الاستعجال أو تسجيل الدخول؛ وجودها وحده لا يثبت الاحتيال.');if(/bit\.ly|tinyurl|t\.co|shorturl/i.test(u.hostname))flags.push('يستخدم خدمة اختصار روابط، لذلك لا يظهر العنوان النهائي مباشرة.');if(!flags.length){r.className='result good';r.innerHTML='<b>لم تظهر علامة واضحة من الفحص البسيط.</b><br>لكن هذا لا يعني أن الرابط آمن. تحققي من اسم النطاق والجهة المرسلة، ولا تدخلي بياناتك.';return}
+r.innerHTML='<b>⚠️ ظهرت علامات تستحق الحذر:</b><ul>'+flags.map(x=>'<li>'+x+'</li>').join('')+'</ul><b>القرار:</b> لا تفتحيه قبل التحقق من الجهة عبر موقعها أو تطبيقها الرسمي.'}
+catch(e){r.textContent='صيغة الرابط غير واضحة. تحققي من كتابته، ولا تفتحيه لمجرد التجربة.'}}
+function render(){answered=false;document.getElementById('final').classList.add('hidden');document.getElementById('feedback').style.display='none';document.getElementById('next').disabled=true;document.getElementById('next').textContent=idx===questions.length-1?'عرض النتيجة':'السؤال التالي';document.getElementById('question').innerHTML='<b>الموقف '+(idx+1)+':</b><p>'+questions[idx].q+'</p>';document.getElementById('choices').innerHTML='';questions[idx].a.forEach((a,i)=>{let b=document.createElement('button');b.textContent=a;b.onclick=()=>answer(i);document.getElementById('choices').appendChild(b)});document.getElementById('counter').textContent=(idx+1)+' من '+questions.length;document.getElementById('bar').style.width=(idx/questions.length*100)+'%'}
+function answer(i){if(answered)return;answered=true;let q=questions[idx],f=document.getElementById('feedback');if(i===q.c)score++;f.style.display='block';f.className='result '+(i===q.c?'good':'bad');f.innerHTML=(i===q.c?'<b>إجابة صحيحة! 🎉</b>':'<b>مو الخيار الأفضل، حاولي تذكّر علامات الخطر.</b>')+'<br>'+q.e;document.querySelectorAll('#choices button').forEach((b,j)=>b.disabled=true);document.getElementById('next').disabled=false;document.getElementById('bar').style.width=((idx+1)/questions.length*100)+'%'}
+function nextQ(){if(!answered)return;if(idx<questions.length-1){idx++;render()}else{document.getElementById('question').classList.add('hidden');document.getElementById('choices').classList.add('hidden');document.getElementById('feedback').classList.add('hidden');document.getElementById('counter').classList.add('hidden');document.getElementById('next').classList.add('hidden');document.getElementById('final').classList.remove('hidden');document.getElementById('score').textContent='نتيجتك: '+score+' من '+questions.length+' 🌟';document.getElementById('bar').style.width='100%'}}
+function restart(){idx=0;score=0;['question','choices','counter','next'].forEach(x=>document.getElementById(x).classList.remove('hidden'));render()}
+render();
+</script></body></html>
